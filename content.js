@@ -1,7 +1,8 @@
 const modifyTitles = () => {
     chrome.storage.sync.get(['autolinks'], function (result) {
+        // markdownTitle__ matches the PR title on the "Overview" pull request page, whose class name ends in a generated suffix
         // listitem-title-link matches the text of each title in the pull request list
-        document.querySelectorAll('.markdown-title, [data-testid="listitem-title-link"] [data-component="Text"]')
+        document.querySelectorAll('.markdown-title, [class*="markdownTitle__"], [data-testid="listitem-title-link"] [data-component="Text"]')
             .forEach((title) => {
                 addAutolinksToTitle(Object.values(result?.autolinks || []), title);
             });
