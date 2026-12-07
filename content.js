@@ -17,8 +17,9 @@ const addAutolinksToTitle = (autolinks, title) => {
     autolinks.forEach(autolink => {
         const variable = autolink.isAlphanumeric ? '0-9A-Za-z' : '0-9';
 
-        // Prevent double replacements
-        if (title.innerHTML.includes(autolink.target.replace('<num>', ''))) {
+        // Prevent double replacements: skip titles that already link to this target
+        const targetStart = autolink.target.split('<num>')[0];
+        if ([...title.querySelectorAll('a')].some(link => link.getAttribute('href')?.startsWith(targetStart))) {
             return;
         }
 
@@ -45,10 +46,15 @@ const addAutolinksToTitle = (autolinks, title) => {
         }
 
         const refNumberRegex = new RegExp(`${autolink.prefix}([${variable}]+)`, 'gi');
-        title.innerHTML = title.innerHTML.replace(
+        const linkedTitle = title.innerHTML.replace(
             refNumberRegex,
             `<a href="${autolink.target.replace('<num>', '$1')}">${autolink.prefix}$1</a>`
         )
+        // Writing the same HTML back would trigger another pass
+        if (linkedTitle === title.innerHTML) {
+            return;
+        }
+        title.innerHTML = linkedTitle;
         // Keeps the ticket link's own navigation when the title sits inside a PR link that GitHub handles itself
         title.querySelectorAll('a').forEach(link => link.addEventListener('click', event => event.stopPropagation()));
     })
